@@ -1,0 +1,106 @@
+<div class="container">
+  <header class="header">
+    <h1>TechStock Cloud</h1>
+    <p>Gestión de Inventario de Componentes de PC • Conectado a MongoDB Atlas</p>
+  </header>
+
+  <!-- Sección de Filtros de Búsqueda -->
+  <section class="card filtros">
+    <h2>Filtros de Búsqueda</h2>
+    <div class="filtros-grid">
+      <input
+        type="text"
+        [(ngModel)]="textoBusqueda"
+        (input)="filtrarProductos()"
+        placeholder="Buscar por nombre, SKU o marca..."
+      />
+
+      <select [(ngModel)]="categoriaSeleccionada" (change)="filtrarProductos()">
+        <option *ngFor="let cat of categorias" [value]="cat">{{ cat }}</option>
+      </select>
+
+      <button (click)="limpiarFiltros()" class="btn-secondary">Limpiar filtros</button>
+    </div>
+  </section>
+
+  <!-- Mensaje de Error o Carga -->
+  <div *ngIf="cargando" class="status">Cargando información desde la nube...</div>
+  <div *ngIf="errorMsg" class="error">{{ errorMsg }}</div>
+
+  <!-- Tabla 1: Catálogo de Productos -->
+  <section class="card">
+    <div class="section-header">
+      <h2>Catálogo de Componentes ({{ productos.length }})</h2>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Componente</th>
+            <th>Marca</th>
+            <th>Categoría</th>
+            <th>Precio Venta</th>
+            <th>Stock</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let prod of productos">
+            <td><strong>{{ prod.sku }}</strong></td>
+            <td>{{ prod.nombre }}</td>
+            <td>{{ prod.marca }}</td>
+            <td><span class="badge-cat">{{ prod.categoria }}</span></td>
+            <td>{{ prod.precioVenta | currency:'MXN':'symbol':'1.0-0' }}</td>
+            <td [class.stock-bajo]="prod.stock <= prod.stockMinimo">
+              {{ prod.stock }} uds.
+            </td>
+            <td>
+              <span class="badge" [class.activo]="prod.activo">
+                {{ prod.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+          </tr>
+          <tr *ngIf="productos.length === 0 && !cargando">
+            <td colspan="7" class="empty">No se encontraron componentes con ese filtro.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Tabla 2: Historial de Movimientos -->
+  <section class="card">
+    <div class="section-header">
+      <h2>Historial de Movimientos Recientes ({{ movimientos.length }})</h2>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>SKU</th>
+            <th>Producto</th>
+            <th>Tipo</th>
+            <th>Cantidad</th>
+            <th>Motivo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let mov of movimientos">
+            <td>{{ mov.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td><strong>{{ mov.productoSku }}</strong></td>
+            <td>{{ mov.productoNombre }}</td>
+            <td>
+              <span class="badge" [class.entrada]="mov.tipo === 'ENTRADA'" [class.salida]="mov.tipo === 'SALIDA'">
+                {{ mov.tipo }}
+              </span>
+            </td>
+            <td>{{ mov.cantidad }}</td>
+            <td>{{ mov.motivo }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
